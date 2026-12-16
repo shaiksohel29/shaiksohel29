@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Hacks Uploader | AI Hacks by Sohel</title>
+<style>
+:root{--navy:#0b1430;--card:#14204a;--cyan:#5ee7ff;--purple:#8b5cf6;--txt:#e8f4ff;--mut:#9fb0d8}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:var(--navy);color:var(--txt)}
+header{display:flex;align-items:center;gap:12px;padding:18px 24px;border-bottom:1px solid #22305e}
+header img{width:44px;height:44px;border-radius:50%}header h1{font-size:20px;margin:0}
+main{max-width:980px;margin:24px auto;padding:0 20px}
+.card{background:var(--card);border-radius:16px;padding:24px;margin-bottom:18px}
+button{background:linear-gradient(90deg,var(--purple),#5b7cfa);color:#fff;border:0;border-radius:10px;padding:12px 22px;font-size:16px;font-weight:600;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:24px}
+video{width:100%;border-radius:12px;background:#000}
+label{display:block;font-weight:600;margin:14px 0 6px}
+textarea,select{width:100%;background:var(--navy);color:var(--txt);border:1px solid #2c3c74;border-radius:8px;padding:10px;font-size:15px}
+textarea{height:110px;resize:vertical}.row{display:flex;gap:18px;flex-wrap:wrap}.row label{font-weight:400;display:flex;gap:6px;align-items:center;margin:4px 0}
+.creator{display:flex;align-items:center;gap:12px}.creator img{width:48px;height:48px;border-radius:50%}
+.mut{color:var(--mut);font-size:14px}.ok{color:#7dffb0}.err{color:#ff9db5}
+.note{background:#0f1a3d;border-left:3px solid var(--cyan);padding:10px 12px;border-radius:6px;font-size:14px;margin-top:14px}
+a{color:var(--cyan)}footer{text-align:center;color:var(--mut);font-size:13px;margin:30px 0}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><img src="logo.png" alt=""><h1>AI Hacks Uploader</h1><span class="mut">post AI Hacks shorts to TikTok</span></header>
+<main>
+<div class="card" id="connect">
+  <h2 style="margin-top:0">1. Connect your TikTok account</h2>
+  <p class="mut">AI Hacks Uploader asks TikTok for permission to read your basic profile (user.info.basic) and to post videos to your account (video.publish, video.upload). You can disconnect any time in TikTok settings.</p>
+  <button id="btnConnect">Continue with TikTok</button>
+  <p id="connectMsg" class="mut"></p>
+</div>
+
+<div class="card" id="compose" hidden>
+  <h2 style="margin-top:0">2. Post a short to TikTok</h2>
+  <div class="creator"><img id="avatar" alt=""><div><div>Posting to <b id="nick"></b></div><div class="mut">@<span id="uname"></span></div></div></div>
+  <div class="grid" style="margin-top:18px">
+    <div>
+      <label for="pick">Video</label>
+      <select id="pick"><option value="videos/AH-0075.mp4">AH-0075 Claude builds your widgets</option></select>
+      <video id="preview" controls playsinline src="videos/AH-0075.mp4" style="margin-top:10px"></video>
+      <p class="mut" id="durMsg"></p>
+    </div>
+    <div>
+      <label for="caption">Caption</label>
+      <textarea id="caption" maxlength="2200">Claude builds your widgets now 👀 What would you make? #Claude #AI #Widgets #TechTok #AIHacks</textarea>
+      <label for="privacy">Who can view this video</label>
+      <select id="privacy"><option value="" selected disabled>Select privacy</option></select>
+      <label>Allow users to</label>
+      <div class="row">
+        <label><input type="checkbox" id="cComment"> Comment</label>
+        <label><input type="checkbox" id="cDuet"> Duet</label>
+        <label><input type="checkbox" id="cStitch"> Stitch</label>
+      </div>
+      <label><input type="checkbox" id="disclose"> Disclose video content (promotional content)</label>
+      <div id="discloseBox" hidden style="margin-left:22px">
+        <div class="row">
+          <label><input type="checkbox" id="yourBrand"> Your brand <span class="mut">(promoting yourself or your own business)</span></label>
+          <label><input type="checkbox" id="branded"> Branded content <span class="mut">(paid partnership with a third party)</span></label>
+        </div>
+        <p class="mut" id="discloseMsg"></p>
+      </div>
+      <div class="note" id="consent">By posting, you agree to TikTok's <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank">Music Usage Confirmation</a>.</div>
+      <p style="margin-top:16px"><button id="btnPost" disabled>Post to TikTok</button></p>
+      <p id="postMsg"></p>
+    </div>
+  </div>
+</div>
+</main>
+<footer><a href="index.html">Home</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Service</a> · Contact: shaiksohel059@gmail.com</footer>
+<script>
+const BACKEND = 'PASTE_BACKEND_URL';
+const CLIENT_KEY = 'sbawry21jjxondqtw1';
+const REDIRECT = 'https://shaiksohel29.github.io/shaiksohel29/callback.html';
+const $ = id => document.getElementById(id);
+let token = sessionStorage.getItem('tt_token'), info = null;
+
+async function call(body){
+  const r = await fetch(BACKEND, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)});
+  return r.json();
+}
+$('btnConnect').onclick = () => {
+  const state = Math.random().toString(36).slice(2);
+  sessionStorage.setItem('tt_state', state); sessionStorage.setItem('tt_return', 'uploader');
+  location.href = 'https://www.tiktok.com/v2/auth/authorize/?' + new URLSearchParams({client_key:CLIENT_KEY,
+    scope:'user.info.basic,video.publish,video.upload', response_type:'code', redirect_uri:REDIRECT, state});
+};
+async function init(){
+  const p = new URLSearchParams(location.search);
+  if (p.get('code') && !token) {
+    if (p.get('state') !== sessionStorage.getItem('tt_state')) { $('connectMsg').textContent = 'Sign-in check failed, please try again.'; return; }
+    $('connectMsg').textContent = 'Connecting...';
+    const t = await call({action:'token', code:p.get('code')});
+    if (!t.access_token) { $('connectMsg').innerHTML = '<span class="err">TikTok sign-in failed: '+JSON.stringify(t.error)+'</span>'; return; }
+    token = t.access_token; sessionStorage.setItem('tt_token', token);
+    history.replaceState(null, '', 'uploader.html');
+  }
+  if (!token) return;
+  const c = await call({action:'creator', token});
+  if (!c.data || (c.error && c.error.code !== 'ok')) { sessionStorage.removeItem('tt_token'); $('connectMsg').innerHTML='<span class="err">'+((c.error&&c.error.message)||'Please connect again.')+'</span>'; return; }
+  info = c.data;
+  $('connect').querySelector('h2').textContent = '1. TikTok connected ✓';
+  $('btnConnect').textContent = 'Switch account';
+  $('avatar').src = info.creator_avatar_url; $('nick').textContent = info.creator_nickname; $('uname').textContent = info.creator_username;
+  for (const o of info.privacy_level_options) {
+    const label = {PUBLIC_TO_EVERYONE:'Everyone', MUTUAL_FOLLOW_FRIENDS:'Friends', FOLLOWER_OF_CREATOR:'Followers', SELF_ONLY:'Only me'}[o] || o;
+    $('privacy').add(new Option(label, o));
+  }
+  [['cComment','comment_disabled'],['cDuet','duet_disabled'],['cStitch','stitch_disabled']].forEach(([id,k]) => {
+    if (info[k]) { $(id).disabled = true; $(id).parentNode.title = 'Turned off in your TikTok settings'; }
+  });
+  $('compose').hidden = false; checkDuration(); update();
+}
+function checkDuration(){
+  $('preview').onloadedmetadata = () => {
+    const d = $('preview').duration, max = info ? info.max_video_post_duration_sec : 600;
+    $('durMsg').textContent = 'Length ' + d.toFixed(1) + ' s (your limit ' + max + ' s)';
+    $('durMsg').className = d > max ? 'err' : 'mut'; update();
+  };
+}
+function update(){
+  const dis = $('disclose').checked, yb = $('yourBrand').checked, bc = $('branded').checked;
+  $('discloseBox').hidden = !dis;
+  const onlyMe = [...$('privacy').options].find(o => o.value === 'SELF_ONLY');
+  if (onlyMe) { onlyMe.disabled = dis && bc; if (onlyMe.disabled && $('privacy').value === 'SELF_ONLY') $('privacy').value = ''; }
+  $('discloseMsg').textContent = dis ? (bc ? 'Your video will be labeled "Paid partnership".' : yb ? 'Your video will be labeled "Promotional content".' : 'Choose at least one option.') : '';
+  $('consent').innerHTML = bc ? 'By posting, you agree to TikTok\'s <a href="https://www.tiktok.com/legal/page/global/bc-policy/en" target="_blank">Branded Content Policy</a> and <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank">Music Usage Confirmation</a>.'
+                               : 'By posting, you agree to TikTok\'s <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank">Music Usage Confirmation</a>.';
+  const tooLong = info && $('preview').duration > info.max_video_post_duration_sec;
+  $('btnPost').disabled = !info || !$('privacy').value || (dis && !yb && !bc) || tooLong;
+}
+['privacy','disclose','yourBrand','branded'].forEach(id => $(id).onchange = update);
+$('pick').onchange = () => { $('preview').src = $('pick').value; };
+$('btnPost').onclick = async () => {
+  $('btnPost').disabled = true; $('postMsg').className = 'mut'; $('postMsg').textContent = 'Uploading to TikTok...';
+  const r = await call({action:'post', token, video:$('pick').value, caption:$('caption').value, privacy:$('privacy').value,
+    disable_comment:!$('cComment').checked, disable_duet:!$('cDuet').checked, disable_stitch:!$('cStitch').checked,
+    brand_organic:$('disclose').checked && $('yourBrand').checked, brand_content:$('disclose').checked && $('branded').checked});
+  if (!r.publish_id) { $('postMsg').className='err'; $('postMsg').textContent = 'Post failed: ' + JSON.stringify(r.error || r); update(); return; }
+  $('postMsg').textContent = 'Uploaded. TikTok is processing your video, it can take a few minutes to appear on your profile...';
+  for (let i = 0; i < 30; i++) {
+    await new Promise(s => setTimeout(s, 5000));
+    const s = await call({action:'status', token, publish_id:r.publish_id});
+    const st = s.data && s.data.status;
+    if (st === 'PUBLISH_COMPLETE') { $('postMsg').className='ok'; $('postMsg').textContent = 'Posted to TikTok ✓ Open TikTok to see it on your profile.'; return; }
+    if (st === 'FAILED') { $('postMsg').className='err'; $('postMsg').textContent = 'TikTok could not post it: ' + s.data.fail_reason; update(); return; }
+    $('postMsg').textContent = 'TikTok is processing your video (' + (st || 'waiting') + ')...';
+  }
+};
+init();
+</script>
+</body></html>

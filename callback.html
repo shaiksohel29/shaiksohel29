@@ -5,6 +5,7 @@
 .card{max-width:560px;padding:32px;border-radius:16px;background:#14204a;text-align:center}
 code{display:block;word-break:break-all;background:#0b1430;padding:12px;border-radius:8px;margin:16px 0;color:#5ee7ff}</style></head>
 <body><div class="card"><h1>TikTok connected</h1><p id="msg">Copy the full address of this page and send it to the AI Hacks uploader.</p><code id="code"></code></div>
-<script>var p=new URLSearchParams(location.search);var c=p.get('code');var e=p.get('error');
+<script>if(sessionStorage.getItem('tt_return')==='uploader'){sessionStorage.removeItem('tt_return');location.replace('uploader.html'+location.search);}
+var p=new URLSearchParams(location.search);var c=p.get('code');var e=p.get('error');
 document.getElementById('code').textContent=c?location.href:(e?('Error: '+e+' '+(p.get('error_description')||'')):'No code in this address.');</script>
 </body></html>
